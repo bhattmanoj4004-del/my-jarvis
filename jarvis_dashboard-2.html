@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>JARVIS — Personal AI</title>
+<style>
+:root{color-scheme:dark;--bg:#06101e;--panel:#0b1d31;--blue:#42c8ff;--muted:#9bb4c9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% 15%,#12385a 0,#08182a 42%,#040b14 100%);color:#eaf7ff;display:flex;align-items:center;justify-content:center;padding:22px}
+main{width:min(100%,520px);text-align:center}.eyebrow{letter-spacing:.28em;color:var(--blue);font-size:11px;font-weight:700}
+h1{font-size:38px;letter-spacing:.12em;margin:8px 0 4px} .sub{color:var(--muted);font-size:14px}
+.core{width:190px;height:190px;margin:30px auto 22px;border-radius:50%;display:grid;place-items:center;border:1px solid #3bc6ff88;box-shadow:0 0 24px #20baff44,inset 0 0 28px #20baff22;position:relative;background:radial-gradient(circle,#123d5c 0,#07182b 68%)}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;border:1px solid #42c8ff66;inset:12px;animation:pulse 3s ease-in-out infinite}
+.core:after{inset:-8px;border-style:dashed;animation:spin 24s linear infinite}
+.arc{font-size:42px;color:var(--blue);text-shadow:0 0 20px #42c8ff}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.45}}@keyframes spin{to{transform:rotate(360deg)}}
+.status{color:#8be4ff;font-size:12px;letter-spacing:.12em;margin-bottom:22px}
+button,a.tile{font:inherit;text-decoration:none;border:1px solid #2b7095;background:#0b2942;color:#eaf7ff;border-radius:14px;padding:14px 16px;display:block;width:100%;margin:10px 0;cursor:pointer}
+button.primary{background:linear-gradient(100deg,#087cb2,#1451a0);border-color:#4bcaff;font-weight:700;box-shadow:0 8px 26px #008bd533}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.tiles a{margin:0;font-size:13px;color:#bfeaff}
+.note{font-size:11px;line-height:1.5;color:#7895ab;margin:20px auto 0;max-width:390px}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">PERSONAL AI SYSTEM</div>
+  <h1>J.A.R.V.I.S.</h1>
+  <div class="sub">Just A Rather Very Intelligent System</div>
+  <div class="core" aria-label="JARVIS interface"><div class="arc">◉</div></div>
+  <div class="status">SYSTEM READY · ONLINE ASSISTANT</div>
+  <button class="primary" onclick="window.open('https://chatgpt.com/','_blank','noopener')">TALK TO JARVIS ↗</button>
+  <div class="tiles">
+    <a class="tile" href="https://chatgpt.com/" target="_blank" rel="noopener">AI CONVERSATION</a>
+    <a class="tile" href="https://www.google.com/" target="_blank" rel="noopener">WEB SEARCH</a>
+  </div>
+  <p class="note">This is your personal dashboard shortcut. The Talk button opens ChatGPT for the AI conversation. Internet access and ChatGPT sign-in are required. This page does not listen in the background.</p>
+</main>
+</body>
+</html>
