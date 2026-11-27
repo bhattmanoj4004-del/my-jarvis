@@ -1,19 +1,25 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JARVIS AI</title>
+
 <style>
 body {
   margin: 0;
   background: #061323;
   color: #00d9ff;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   text-align: center;
-  padding: 35px 15px;
+  padding: 30px 15px;
 }
-h1 { font-size: 38px; letter-spacing: 5px; }
+
+h1 {
+  font-size: 38px;
+  letter-spacing: 5px;
+}
+
 .circle {
   width: 190px;
   height: 190px;
@@ -25,29 +31,251 @@ h1 { font-size: 38px; letter-spacing: 5px; }
   box-shadow: 0 0 25px #00d9ff;
   font-size: 35px;
 }
+
 button {
   background: transparent;
   color: #00d9ff;
   border: 2px solid #00d9ff;
-  padding: 15px 25px;
+  padding: 15px 22px;
   border-radius: 25px;
   margin: 10px;
   font-size: 16px;
+  cursor: pointer;
 }
-p { color: white; }
+
+button:active {
+  background: #00334b;
+}
+
+p {
+  color: white;
+}
+
+#status {
+  color: #00d9ff;
+  min-height: 24px;
+}
+
+#answer {
+  color: white;
+  line-height: 1.6;
+  margin: 20px auto;
+  max-width: 450px;
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
+
 <body>
+
 <h1>J.A.R.V.I.S</h1>
 <p>PERSONAL AI SYSTEM</p>
-<div class="circle">JARVIS</div>
-<button onclick="location.href='https://chatgpt.com/'">
-ACTIVATE AI
-</button>
-<button onclick="location.href='https://www.google.com/'">
+
+<div class="circle" id="orb">JARVIS</div>
+
+<button onclick="startListening()">🎙 ACTIVATE JARVIS</button>
+
+<button onclick="stopListening()">STOP</button>
+
+<button onclick="window.open('https://www.google.com','_blank')">
 GOOGLE
 </button>
-<p>System Online | Version 1.0</p>
+
+<p id="status">System Online | Ready, Boss</p>
+<p id="answer">Waiting for your command...</p>
+
+<script>
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognition;
+let listening = false;
+
+function speak(text) {
+  document.getElementById("answer").textContent = text;
+
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const message = new SpeechSynthesisUtterance(text);
+  message.lang = "en-US";
+  message.rate = 0.95;
+  message.pitch = 0.85;
+
+  const voices = speechSynthesis.getVoices();
+
+  const maleVoice = voices.find(v =>
+    /male|david|mark|daniel|james|guy/i.test(v.name)
+    && v.lang.startsWith("en")
+  );
+
+  const englishVoice = voices.find(v =>
+    v.lang.startsWith("en")
+  );
+
+  if (maleVoice) {
+    message.voice = maleVoice;
+  } else if (englishVoice) {
+    message.voice = englishVoice;
+  }
+
+  speechSynthesis.speak(message);
+}
+
+function startListening() {
+
+  if (!SpeechRecognition) {
+    speak("Sorry Boss. Voice recognition is not supported in this browser. Please try Chrome.");
+    return;
+  }
+
+  if (listening) return;
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    listening = true;
+    document.getElementById("status").textContent =
+      "Listening, Boss...";
+    document.getElementById("orb").textContent = "LISTENING";
+  };
+
+  recognition.onresult = (event) => {
+    const command =
+      event.results[0][0].transcript.toLowerCase().trim();
+
+    document.getElementById("status").textContent =
+      "You said: " + command;
+
+    respond(command);
+  };
+
+  recognition.onerror = (event) => {
+    listening = false;
+    document.getElementById("orb").textContent = "JARVIS";
+    document.getElementById("status").textContent =
+      "Voice error: " + event.error;
+
+    if (event.error === "not-allowed") {
+      speak("Please allow microphone permission, Boss.");
+    } else {
+      speak("Sorry Boss. Please try again.");
+    }
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    document.getElementById("orb").textContent = "JARVIS";
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    listening = false;
+    document.getElementById("status").textContent =
+      "Please try activating again.";
+  }
+}
+
+function stopListening() {
+  if (recognition && listening) {
+    recognition.stop();
+  }
+
+  listening = false;
+  speechSynthesis.cancel();
+
+  document.getElementById("orb").textContent = "JARVIS";
+  document.getElementById("status").textContent =
+    "JARVIS stopped.";
+}
+
+function respond(command) {
+
+  if (command.includes("hello") ||
+      command.includes("hi jarvis")) {
+    speak("Hello Boss. How can I help you?");
+  }
+
+  else if (command.includes("how are you")) {
+    speak("I am functioning perfectly, Boss. Thank you for asking.");
+  }
+
+  else if (command.includes("your name")) {
+    speak("I am JARVIS, your personal assistant.");
+  }
+
+  else if (command.includes("time")) {
+    speak("The current time is " +
+      new Date().toLocaleTimeString());
+  }
+
+  else if (command.includes("date")) {
+    speak("Today is " +
+      new Date().toDateString());
+  }
+
+  else if (command.includes("open google")) {
+    speak("Opening Google, Boss.");
+    window.open("https://www.google.com", "_blank");
+  }
+
+  else if (command.includes("open youtube")) {
+    speak("Opening YouTube, Boss.");
+    window.open("https://www.youtube.com", "_blank");
+  }
+
+  else if (command.includes("search")) {
+    const query = command.replace("search", "").trim();
+
+    if (query) {
+      speak("Searching Google for " + query);
+      window.open(
+        "https://www.google.com/search?q=" +
+        encodeURIComponent(query),
+        "_blank"
+      );
+    } else {
+      speak("What should I search for, Boss?");
+    }
+  }
+
+  else if (command.includes("joke")) {
+    speak("Why did the computer go to the doctor? Because it had a virus!");
+  }
+
+  else if (command.includes("who are you")) {
+    speak("I am JARVIS, your personal voice assistant, Boss.");
+  }
+
+  else if (command.includes("stop")) {
+    speak("Stopping, Boss.");
+  }
+
+  else if (command.includes("help")) {
+    speak("You can ask me the time, date, tell a joke, open Google, open YouTube, or say hello.");
+  }
+
+  else {
+    speak("Sorry Boss. I don't know that command yet. Say help to hear my commands.");
+  }
+}
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = () => {
+    speechSynthesis.getVoices();
+  };
+}
+
+</script>
+
 </body>
 </html>
+
 
